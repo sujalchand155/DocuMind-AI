@@ -62,3 +62,15 @@ def test_root_discovery_and_duplicate_upload_protection(tmp_path: Path) -> None:
             json={"chunk_size": 500, "chunk_overlap": 50},
         )
         assert missing_reindex.status_code == 404
+
+
+def test_cors_origins_env_parsing(monkeypatch) -> None:
+    from app.config import Settings
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://app.vercel.app/, http://localhost:3000")
+    s1 = Settings(_env_file=None)
+    assert s1.cors_origins == ["https://app.vercel.app", "http://localhost:3000"]
+
+    monkeypatch.setenv("CORS_ORIGINS", '["https://prod.example.com/"]')
+    s2 = Settings(_env_file=None)
+    assert s2.cors_origins == ["https://prod.example.com"]

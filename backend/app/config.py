@@ -1,10 +1,12 @@
 """Application settings loaded strictly from backend/.env and environment variables."""
 
 from functools import lru_cache
+import json
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -53,9 +55,24 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = Field(default=25, ge=1, le=200)
 
     # API & CORS
-    cors_origins: list[str] = Field(
+    cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: object) -> list[str]:
+        if isinstance(value, list):
+            return [str(v).strip().rstrip("/") for v in value if str(v).strip()]
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return ["http://localhost:3000"]
+            if raw.startswith("["):
+                parsed = json.loads(raw)
+                return [str(v).strip().rstrip("/") for v in parsed if str(v).strip()]
+            return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+        return ["http://localhost:3000"]
 
     def resolve_path(self, path: Path) -> Path:
         """Resolve relative paths against the backend root directory."""

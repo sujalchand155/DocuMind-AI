@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: documind-ai-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    # Starter (512 MB RAM) may OOM under PyTorch + ChromaDB; Standard (2 GB RAM) is recommended
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: documind-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DEFAULT_GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: CHROMA_PERSIST_DIR
+        value: /app/data/chroma_db
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: REGISTRY_PATH
+        value: /app/data/document_registry.json
+      - key: CHAT_HISTORY_PATH
+        value: /app/data/chat_sessions.json
+      - key: HF_HOME
+        value: /app/.cache/huggingface

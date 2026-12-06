@@ -59,3 +59,13 @@ Professional document-based Retrieval-Augmented Generation (RAG) workspace built
 
 - **Backend tests:** Run `..\.venv\Scripts\pytest.exe -v` inside `backend/`.
 - **Frontend checks:** Run `npx tsc --noEmit`, `npm run lint`, and `npm run build` inside `frontend/`.
+
+## Deployment (Render Backend + Vercel Frontend)
+
+1. **Backend on Render:**
+   - Push this repository to GitHub (the included `render.yaml` + `backend/Dockerfile` configures CPU-only PyTorch, `uv`, pre-cached `all-MiniLM-L6-v2` weights, `/api/health` check, and a persistent disk at `/app/data`).
+   - Create a Blueprint or Docker Web Service in Render (`Root Directory: backend`), set `GOOGLE_API_KEY` and `CORS_ORIGINS` (e.g. `https://your-app.vercel.app`).
+2. **Frontend on Vercel:**
+   - Import the repo in Vercel with **Root Directory** set to `frontend`.
+   - Set `NEXT_PUBLIC_API_URL=https://your-render-service.onrender.com` and deploy.
+   - Update `CORS_ORIGINS` in Render with your final Vercel URL.
